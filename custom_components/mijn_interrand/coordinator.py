@@ -67,6 +67,7 @@ class InterrandCoordinator(DataUpdateCoordinator[InterrandData]):
             # short outage of the portal should not make the sensors
             # unavailable. Keep the last data and retry sooner, unless that
             # data has become too old.
+            self.update_interval = RETRY_INTERVAL
             if (
                 self.data is None
                 or self._fetched_at is None
@@ -79,7 +80,6 @@ class InterrandCoordinator(DataUpdateCoordinator[InterrandData]):
                 RETRY_INTERVAL,
                 err,
             )
-            self.update_interval = RETRY_INTERVAL
             return self.data
         self._fetched_at = dt_util.utcnow()
         self.update_interval = UPDATE_INTERVAL
@@ -115,6 +115,7 @@ class RecycleCoordinator(DataUpdateCoordinator[RecycleData]):
             # Collection dates rarely change, so a short outage of the API
             # should not make every sensor unavailable. Keep the last data
             # and retry sooner, unless that data has become too old.
+            self.update_interval = RETRY_INTERVAL
             if self.data is None or dt_util.utcnow() - self.data.fetched_at > RECYCLE_MAX_STALE:
                 raise UpdateFailed(str(err)) from err
             _LOGGER.warning(
@@ -123,7 +124,6 @@ class RecycleCoordinator(DataUpdateCoordinator[RecycleData]):
                 RETRY_INTERVAL,
                 err,
             )
-            self.update_interval = RETRY_INTERVAL
             return self.data
         self.update_interval = RECYCLE_UPDATE_INTERVAL
         return result

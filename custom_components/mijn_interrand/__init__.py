@@ -24,7 +24,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: InterrandConfigEntry) ->
     session = async_create_clientsession(hass)
     client = InterrandClient(session, entry.data[CONF_USERNAME], entry.data[CONF_PASSWORD])
     portal = InterrandCoordinator(hass, entry, client)
-    await portal.async_config_entry_first_refresh()
+    # Don't let a portal outage hold back the whole entry: the collection
+    # calendar comes from the Recycle! API and works without the portal.
+    # The portal sensors start unavailable and recover on a later poll; a
+    # rejected login still starts re-authentication.
+    await portal.async_refresh()
 
     recycle = None
     issue_id = f"address_missing_{entry.entry_id}"

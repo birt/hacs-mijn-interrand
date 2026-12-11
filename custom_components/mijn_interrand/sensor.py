@@ -118,6 +118,8 @@ async def async_setup_entry(
         # No address configured: fall back to the dates on the portal page.
         @callback
         def _add_portal_collection_sensors() -> None:
+            if portal.data is None:
+                return
             new = [f for f in portal.data.collections if f not in known]
             known.update(new)
             if new:
@@ -156,10 +158,14 @@ class InterrandSensor(InterrandEntity[InterrandCoordinator], SensorEntity):
 
     @property
     def native_value(self) -> Decimal | float | date | None:
+        if self.coordinator.data is None:
+            return None
         return self.entity_description.value_fn(self.coordinator.data)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
+        if self.coordinator.data is None:
+            return {}
         return self.entity_description.attrs_fn(self.coordinator.data)
 
 
